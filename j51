@@ -1,0 +1,103 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
+public class j51_mouseEventColores extends JPanel {
+
+    private int xPrev = -1;
+    private int yPrev = -1;
+
+    private Color colorActual = Color.BLACK;
+
+    public j51_mouseEventColores() {
+        setBackground(new Color(243, 237, 237)); // Fondo azul claro
+
+        MouseAdapter adaptadorRaton = new MouseAdapter() {
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                xPrev = e.getX();
+                yPrev = e.getY();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int xActual = e.getX();
+                int yActual = e.getY();
+
+                Graphics g = getGraphics();
+                g.setColor(colorActual);
+                g.drawLine(xPrev, yPrev, xActual, yActual);
+
+                xPrev = xActual;
+                yPrev = yActual;
+                g.dispose();
+            }
+        };
+
+        addMouseListener(adaptadorRaton);
+        addMouseMotionListener(adaptadorRaton);
+    }
+
+    public void setColorActual(Color nuevoColor) {
+        this.colorActual = nuevoColor;
+    }
+
+    public static void main(String[] args) {
+
+        JFrame ventana = new JFrame("J51 Cambios");
+        ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        ventana.setSize(650, 650);
+        ventana.setLayout(new BorderLayout());
+
+        // ===== TÍTULO =====
+        JLabel titulo = new JLabel("UTC OBSERVATORIO POO", SwingConstants.CENTER);
+        titulo.setFont(new Font("Arial", Font.BOLD, 18));
+        titulo.setOpaque(true);
+        titulo.setBackground(new Color(120, 124, 120));
+        titulo.setForeground(Color.WHITE);
+        titulo.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
+
+        ventana.add(titulo, BorderLayout.NORTH);
+
+        // ===== LIENZO =====
+        j51_mouseEventColores lienzo = new j51_mouseEventColores();
+        ventana.add(lienzo, BorderLayout.CENTER);
+
+        // ===== PANEL DE CONTROLES =====
+        JPanel barraColores = new JPanel();
+        barraColores.setBackground(new Color(100, 100, 100));
+        barraColores.setLayout(new FlowLayout(
+                FlowLayout.CENTER,
+                30, // Separación horizontal
+                15  // Separación vertical
+        ));
+
+        Font fuente = new Font("Arial", Font.BOLD, 20);
+
+        JLabel lblColor = new JLabel("Color del trazo:");
+        lblColor.setFont(fuente);
+
+        JButton btnAzul = new JButton("Negro");
+        btnAzul.setFont(fuente);
+
+        JButton btnRojo = new JButton("Rojo");
+        btnRojo.setFont(fuente);
+
+        btnAzul.addActionListener(e ->
+                lienzo.setColorActual(Color.BLACK));
+
+        btnRojo.addActionListener(e ->
+                lienzo.setColorActual(Color.RED));
+
+        barraColores.add(lblColor);
+        barraColores.add(btnAzul);
+        barraColores.add(btnRojo);
+
+        ventana.add(barraColores, BorderLayout.SOUTH);
+
+        ventana.setLocationRelativeTo(null);
+        ventana.setVisible(true);
+    }
+}

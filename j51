@@ -2,6 +2,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 
 public class j51_mouseEventColores extends JPanel {
 
@@ -10,8 +13,20 @@ public class j51_mouseEventColores extends JPanel {
 
     private Color colorActual = Color.BLACK;
 
+    private BufferedImage imagen;
+
     public j51_mouseEventColores() {
-        setBackground(new Color(243, 237, 237)); // Fondo azul claro
+
+        setBackground(new Color(220, 245, 255));
+
+        imagen = new BufferedImage(
+                650, 650,
+                BufferedImage.TYPE_INT_RGB);
+
+        Graphics2D g2 = imagen.createGraphics();
+        g2.setColor(getBackground());
+        g2.fillRect(0,0,650,650);
+        g2.dispose();
 
         MouseAdapter adaptadorRaton = new MouseAdapter() {
 
@@ -23,16 +38,21 @@ public class j51_mouseEventColores extends JPanel {
 
             @Override
             public void mouseDragged(MouseEvent e) {
+
                 int xActual = e.getX();
                 int yActual = e.getY();
 
-                Graphics g = getGraphics();
-                g.setColor(colorActual);
-                g.drawLine(xPrev, yPrev, xActual, yActual);
+                Graphics2D g2 = imagen.createGraphics();
+
+                g2.setColor(colorActual);
+                g2.drawLine(xPrev, yPrev, xActual, yActual);
+
+                g2.dispose();
+
+                repaint();
 
                 xPrev = xActual;
                 yPrev = yActual;
-                g.dispose();
             }
         };
 
@@ -40,62 +60,119 @@ public class j51_mouseEventColores extends JPanel {
         addMouseMotionListener(adaptadorRaton);
     }
 
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        g.drawImage(imagen, 0, 0, null);
+    }
+
     public void setColorActual(Color nuevoColor) {
-        this.colorActual = nuevoColor;
+        colorActual = nuevoColor;
+    }
+
+    public void guardarImagen() {
+
+        JFileChooser selector = new JFileChooser();
+
+        if (selector.showSaveDialog(this)
+                == JFileChooser.APPROVE_OPTION) {
+
+            try {
+
+                File archivo = selector.getSelectedFile();
+
+                ImageIO.write(
+                        imagen,
+                        "png",
+                        archivo);
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Imagen guardada correctamente");
+
+            } catch (Exception ex) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Error al guardar");
+            }
+        }
     }
 
     public static void main(String[] args) {
 
-        JFrame ventana = new JFrame("J51 Cambios");
+        JFrame ventana = new JFrame("J51 Paint");
+
+        ImageIcon icono =
+                new ImageIcon("control_xbox.png");
+
+        ventana.setIconImage(icono.getImage());
+
         ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        ventana.setSize(650, 650);
+        ventana.setSize(800, 700);
         ventana.setLayout(new BorderLayout());
 
-        // ===== TÍTULO =====
-        JLabel titulo = new JLabel("UTC OBSERVATORIO POO", SwingConstants.CENTER);
-        titulo.setFont(new Font("Arial", Font.BOLD, 18));
+        JLabel titulo = new JLabel(
+                "UTC OBSERVATORIO POO",
+                SwingConstants.CENTER);
+
+        titulo.setFont(
+                new Font("Comic Sans MS",
+                        Font.BOLD,
+                        24));
+
         titulo.setOpaque(true);
-        titulo.setBackground(new Color(120, 124, 120));
+        titulo.setBackground(new Color(30, 80, 30));
         titulo.setForeground(Color.WHITE);
-        titulo.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
 
         ventana.add(titulo, BorderLayout.NORTH);
 
-        // ===== LIENZO =====
-        j51_mouseEventColores lienzo = new j51_mouseEventColores();
+        j51_mouseEventColores lienzo =
+                new j51_mouseEventColores();
+
         ventana.add(lienzo, BorderLayout.CENTER);
 
-        // ===== PANEL DE CONTROLES =====
         JPanel barraColores = new JPanel();
-        barraColores.setBackground(new Color(100, 100, 100));
-        barraColores.setLayout(new FlowLayout(
-                FlowLayout.CENTER,
-                30, // Separación horizontal
-                15  // Separación vertical
-        ));
 
-        Font fuente = new Font("Arial", Font.BOLD, 20);
+        barraColores.setBackground(
+                new Color(70,70,70));
 
-        JLabel lblColor = new JLabel("Color del trazo:");
-        lblColor.setFont(fuente);
+        JButton negro = new JButton("Negro");
+        JButton rojo = new JButton("Rojo");
+        JButton azul = new JButton("Azul");
+        JButton verde = new JButton("Verde");
+        JButton amarillo = new JButton("Amarillo");
 
-        JButton btnAzul = new JButton("Negro");
-        btnAzul.setFont(fuente);
-
-        JButton btnRojo = new JButton("Rojo");
-        btnRojo.setFont(fuente);
-
-        btnAzul.addActionListener(e ->
+        negro.addActionListener(e ->
                 lienzo.setColorActual(Color.BLACK));
 
-        btnRojo.addActionListener(e ->
+        rojo.addActionListener(e ->
                 lienzo.setColorActual(Color.RED));
 
-        barraColores.add(lblColor);
-        barraColores.add(btnAzul);
-        barraColores.add(btnRojo);
+        azul.addActionListener(e ->
+                lienzo.setColorActual(Color.BLUE));
 
-        ventana.add(barraColores, BorderLayout.SOUTH);
+        verde.addActionListener(e ->
+                lienzo.setColorActual(Color.GREEN));
+
+        amarillo.addActionListener(e ->
+                lienzo.setColorActual(Color.YELLOW));
+
+        JButton guardar =
+                new JButton("Guardar");
+
+        guardar.addActionListener(e ->
+                lienzo.guardarImagen());
+
+        barraColores.add(negro);
+        barraColores.add(rojo);
+        barraColores.add(azul);
+        barraColores.add(verde);
+        barraColores.add(amarillo);
+        barraColores.add(guardar);
+
+        ventana.add(barraColores,
+                BorderLayout.SOUTH);
 
         ventana.setLocationRelativeTo(null);
         ventana.setVisible(true);

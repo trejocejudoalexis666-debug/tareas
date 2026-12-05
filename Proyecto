@@ -1,0 +1,245 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+
+public class PaintApp extends JFrame {
+
+    private Color colorActual = Color.BLACK;
+    private int grosor = 4;
+    private PanelDibujo panel;
+
+    public PaintApp() {
+
+        setTitle("Paint Proyecto");
+        setSize(1000, 700);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        try {
+            Image icono = Toolkit.getDefaultToolkit().getImage("icono.png");
+            setIconImage(icono);
+        } catch (Exception e) {
+            System.out.println("No se encontró el icono.");
+        }
+
+        panel = new PanelDibujo();
+
+        JPanel herramientas = new JPanel();
+        herramientas.setPreferredSize(new Dimension(150, 700));
+        herramientas.setLayout(new FlowLayout());
+
+        // COLORES (10)
+        Color[] colores = {
+                Color.BLACK,
+                Color.RED,
+                Color.BLUE,
+                Color.GREEN,
+                Color.YELLOW,
+                Color.ORANGE,
+                Color.PINK,
+                Color.CYAN,
+                Color.MAGENTA,
+                Color.GRAY
+        };
+
+        JLabel tituloColores = new JLabel("Colores");
+        herramientas.add(tituloColores);
+
+        for (Color c : colores) {
+            JButton btnColor = new JButton();
+            btnColor.setBackground(c);
+            btnColor.setPreferredSize(new Dimension(35, 35));
+
+            btnColor.addActionListener(e -> {
+                colorActual = c;
+            });
+
+            herramientas.add(btnColor);
+        }
+
+        herramientas.add(new JLabel(" "));
+
+        // TAMAÑOS DE PLUMA
+        JLabel lblPluma = new JLabel("Pluma");
+        herramientas.add(lblPluma);
+
+        JButton p1 = new JButton("2 px");
+        JButton p2 = new JButton("5 px");
+        JButton p3 = new JButton("10 px");
+        JButton p4 = new JButton("20 px");
+
+        p1.addActionListener(e -> grosor = 2);
+        p2.addActionListener(e -> grosor = 5);
+        p3.addActionListener(e -> grosor = 10);
+        p4.addActionListener(e -> grosor = 20);
+
+        herramientas.add(p1);
+        herramientas.add(p2);
+        herramientas.add(p3);
+        herramientas.add(p4);
+
+        // GUARDAR
+        JButton guardar = new JButton("Guardar");
+
+        guardar.addActionListener(e -> guardarImagen());
+
+        herramientas.add(guardar);
+
+        // LIMPIAR
+        JButton limpiar = new JButton("Limpiar");
+
+        limpiar.addActionListener(e -> panel.limpiar());
+
+        herramientas.add(limpiar);
+
+        // CRÉDITOS
+        JTextArea creditos = new JTextArea(
+                "\nCRÉDITOS\n\n" +
+                        "Desarrollado por:\n" +
+                        "Alexis Trejo\n" +
+                        "Copailot\n" +
+                        "Dios"
+        );
+
+        creditos.setEditable(false);
+        creditos.setBackground(new Color(240,240,240));
+        creditos.setPreferredSize(new Dimension(130,150));
+
+        herramientas.add(creditos);
+
+        add(herramientas, BorderLayout.WEST);
+        add(panel, BorderLayout.CENTER);
+
+        setVisible(true);
+    }
+
+    private void guardarImagen() {
+
+        try {
+
+            JFileChooser selector = new JFileChooser();
+
+            int opcion = selector.showSaveDialog(this);
+
+            if (opcion == JFileChooser.APPROVE_OPTION) {
+
+                File archivo = selector.getSelectedFile();
+
+                BufferedImage imagen =
+                        new BufferedImage(
+                                panel.getWidth(),
+                                panel.getHeight(),
+                                BufferedImage.TYPE_INT_RGB);
+
+                Graphics2D g2 = imagen.createGraphics();
+
+                panel.paint(g2);
+
+                ImageIO.write(imagen, "png", archivo);
+
+                JOptionPane.showMessageDialog(this,
+                        "Imagen guardada correctamente.");
+
+            }
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Error al guardar.");
+
+        }
+
+    }
+
+    class PanelDibujo extends JPanel {
+
+        private BufferedImage lienzo;
+        private Graphics2D g2;
+        private int x, y;
+
+        public PanelDibujo() {
+
+            addMouseListener(new MouseAdapter() {
+
+                public void mousePressed(MouseEvent e) {
+                    x = e.getX();
+                    y = e.getY();
+                }
+
+            });
+
+            addMouseMotionListener(new MouseMotionAdapter() {
+
+                public void mouseDragged(MouseEvent e) {
+
+                    if (g2 == null)
+                        return;
+
+                    g2.setColor(colorActual);
+                    g2.setStroke(
+                            new BasicStroke(grosor));
+
+                    g2.drawLine(
+                            x,
+                            y,
+                            e.getX(),
+                            e.getY());
+
+                    x = e.getX();
+                    y = e.getY();
+
+                    repaint();
+                }
+
+            });
+        }
+
+        protected void paintComponent(Graphics g) {
+
+            super.paintComponent(g);
+
+            if (lienzo == null) {
+
+                lienzo =
+                        new BufferedImage(
+                                getWidth(),
+                                getHeight(),
+                                BufferedImage.TYPE_INT_RGB);
+
+                g2 = lienzo.createGraphics();
+
+                g2.setColor(Color.WHITE);
+                g2.fillRect(
+                        0,
+                        0,
+                        getWidth(),
+                        getHeight());
+            }
+
+            g.drawImage(lienzo, 0, 0, null);
+        }
+
+        public void limpiar() {
+
+            g2.setColor(Color.WHITE);
+
+            g2.fillRect(
+                    0,
+                    0,
+                    getWidth(),
+                    getHeight());
+
+            repaint();
+        }
+    }
+
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() ->
+                new PaintApp());
+
+    }
+}
